@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardship Exception Request</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 560px;
+      padding: 40px;
+    }
+
+    .logo {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 32px;
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    label .required {
+      color: #e05;
+      margin-left: 2px;
+    }
+
+    label .hint {
+      font-weight: 400;
+      color: #999;
+      margin-left: 6px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111;
+      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s;
+      outline: none;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: #5b5ef4;
+      background: #fff;
+    }
+
+    input.valid   { border-color: #22c55e; background: #fff; }
+    input.invalid { border-color: #ef4444; background: #fff; }
+
+    .cid-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .cid-error {
+      font-size: 12px;
+      color: #ef4444;
+    }
+
+    .cid-count {
+      font-size: 12px;
+      color: #aaa;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cid-count.done { color: #22c55e; font-weight: 600; }
+
+    textarea { min-height: 100px; font-family: inherit; }
+
+    .fif-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .fif-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .fif-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .fif-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #555;
+      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      margin: 0;
+    }
+
+    .fif-option input[type="radio"]:checked + label {
+      border-color: #5b5ef4;
+      background: #f0f0ff;
+      color: #5b5ef4;
+      font-weight: 600;
+    }
+
+    .fif-option label:hover {
+      border-color: #aaa;
+      background: #f5f5f5;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: #5b5ef4;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover { background: #4749d4; }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Result panel */
+    .result {
+      display: none;
+      margin-top: 28px;
+      padding-top: 28px;
+      border-top: 1.5px solid #eee;
+    }
+
+    .result.visible { display: block; }
+
+    .result-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .result-box {
+      background: #f7f7fb;
+      border: 1.5px solid #e0e0f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      color: #333;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 9px 18px;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover { background: #333; }
+    .copy-btn.copied { background: #22c55e; }
+
+    .instructions {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .instructions strong { color: #333; }
+
+    .reset-btn {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #5b5ef4;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">Flex CS</div>
+    <h1>Hardship Exception Request</h1>
+    <p class="subtitle">Fill out the form — Claude Code will handle the rest.</p>
+
+    <form id="her-form" novalidate>
+
+      <div class="field">
+        <label for="cid">Customer ID (CID) <span class="required">*</span></label>
+        <input type="text" id="cid" placeholder="28-character customer ID from OpsD" maxlength="28" autocomplete="off" spellcheck="false" />
+        <div class="cid-meta">
+          <span class="cid-error" id="cid-error"></span>
+          <span class="cid-count" id="cid-count">0 / 28</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reason">Hardship Reason <span class="required">*</span><span class="hint">— what did the customer say?</span></label>
+        <textarea id="reason" placeholder="e.g. Customer lost their job in March and missed the April rent payment as a result."></textarea>
+      </div>
+
+      <div class="field">
+        <label>FiF Eligible? <span class="required">*</span></label>
+        <div class="fif-group">
+          <div class="fif-option">
+            <input type="radio" name="fif" id="fif-yes" value="yes" />
+            <label for="fif-yes">✓ &nbsp;Yes</label>
+          </div>
+          <div class="fif-option">
+            <input type="radio" name="fif" id="fif-no" value="no" />
+            <label for="fif-no">✗ &nbsp;No</label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn" disabled>Generate Command</button>
+
+    </form>
+
+    <div class="result" id="result">
+      <div class="result-label">Paste this into Claude Code:</div>
+      <div class="result-box" id="result-box"></div>
+      <button class="copy-btn" id="copy-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy to clipboard
+      </button>
+      <p class="instructions">
+        Open <strong>Claude Code</strong>, paste the command, and press Enter.<br>
+        Claude will run the Snowflake lookups and create the Jira ticket automatically.
+      </p>
+      <button class="reset-btn" id="reset-btn">← Submit another request</button>
+    </div>
+  </div>
+
+  <script>
+    const cidInput    = document.getElementById('cid');
+    const cidError    = document.getElementById('cid-error');
+    const cidCount    = document.getElementById('cid-count');
+    const reasonInput = document.getElementById('reason');
+    const submitBtn   = document.getElementById('submit-btn');
+    const result      = document.getElementById('result');
+    const resultBox   = document.getElementById('result-box');
+    const copyBtn     = document.getElementById('copy-btn');
+    const resetBtn    = document.getElementById('reset-btn');
+
+    const CID_RE = /^[A-Za-z0-9]{28}$/;
+
+    function validateCid(val) {
+      if (val.length === 0) return { ok: null, msg: '' };
+      if (!/^[A-Za-z0-9]*$/.test(val)) return { ok: false, msg: 'Only letters and numbers allowed.' };
+      if (val.length < 28) return { ok: false, msg: `${28 - val.length} more character${28 - val.length === 1 ? '' : 's'} needed.` };
+      return { ok: true, msg: '' };
+    }
+
+    function getFif() {
+      const checked = document.querySelector('input[name="fif"]:checked');
+      return checked ? checked.value : null;
+    }
+
+    function checkReady() {
+      const cid    = cidInput.value.trim();
+      const reason = reasonInput.value.trim();
+      const fif    = getFif();
+      submitBtn.disabled = !(CID_RE.test(cid) && reason.length > 0 && fif !== null);
+    }
+
+    cidInput.addEventListener('input', () => {
+      const val = cidInput.value.trim();
+      const { ok, msg } = validateCid(val);
+      cidCount.textContent = `${val.length} / 28`;
+      cidCount.classList.toggle('done', val.length === 28 && ok === true);
+      cidError.textContent = msg;
+      cidInput.classList.remove('valid', 'invalid');
+      if (ok === true)  cidInput.classList.add('valid');
+      if (ok === false) cidInput.classList.add('invalid');
+      checkReady();
+    });
+
+    reasonInput.addEventListener('input', checkReady);
+    document.querySelectorAll('input[name="fif"]').forEach(r => r.addEventListener('change', checkReady));
+
+    document.getElementById('her-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const cid    = cidInput.value.trim();
+      const reason = reasonInput.value.trim();
+      const fif    = getFif();
+
+      const command = `/hardship-submit\n\nCID: ${cid}\nHardship reason: ${reason}\nFiF eligible: ${fif}`;
+
+      resultBox.textContent = command;
+      result.classList.add('visible');
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(resultBox.textContent).then(() => {
+        copyBtn.textContent = '✓  Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy to clipboard`;
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      document.getElementById('her-form').reset();
+      cidInput.classList.remove('valid', 'invalid');
+      cidCount.textContent = '0 / 28';
+      cidCount.classList.remove('done');
+      cidError.textContent = '';
+      result.classList.remove('visible');
+      submitBtn.disabled = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
